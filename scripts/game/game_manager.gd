@@ -150,14 +150,22 @@ func _spawn_enemy(eid: String, path_pts: PackedVector2Array) -> void:
 	e.name = "Enemy_" + eid
 	e.add_to_group("enemies")
 	add_child(e)
-	e.setup(eid, path_pts)
+	e.setup(eid, path_pts, self)
+	e.died.connect(_on_enemy_died)
+	_enemies.append(e)
+
+
+func register_enemy(e) -> void:
+	# 供召唤物注册（召唤物不回能）
 	e.died.connect(_on_enemy_died)
 	_enemies.append(e)
 
 
 func _on_enemy_died(enemy) -> void:
 	_enemies.erase(enemy)
-	# 击杀回能：威胁成本 × 3（召唤物不回能，M4 处理召唤物标记）
+	# 击杀回能：威胁成本 × 3（召唤物不回能）
+	if enemy.is_summon:
+		return
 	var dt := get_node("/root/DataTable")
 	var cost: int = dt.get_threat_cost(enemy.enemy_id)
 	var reward: float = cost * 3.0
