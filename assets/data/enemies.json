@@ -1,33 +1,315 @@
 {
   "enemies": {
-    "E1": { "name": "镰爪虫", "hp": 30, "spd": 240, "dmg": 3, "atk": 1000, "danger": 1, "color": "e94560" },
-    "E2": { "name": "跃迁虫", "hp": 15, "spd": 280, "dmg": 8, "atk": 800, "danger": 1, "color": "cc44ff", "burst": true, "burstSpeed": 420, "burstCycle": 4000, "burstDuration": 1500 },
-    "E3": { "name": "分裂兽", "hp": 80, "spd": 240, "dmg": 6, "atk": 1000, "danger": 2, "color": "ff8844", "split": true },
-    "E4": { "name": "嗜血兽", "hp": 150, "spd": 260, "dmg": 12, "atk": 1500, "danger": 2, "color": "b51f4f", "leechPct": 0.04 },
-    "E5": { "name": "母巢", "hp": 400, "spd": 150, "dmg": 2, "atk": 1200, "danger": 3, "color": "8d5a99", "hatch": 3000 },
-    "E6": { "name": "重甲兽", "hp": 600, "spd": 180, "dmg": 2, "atk": 1200, "danger": 3, "color": "777f8f" },
-    "E7": { "name": "疾行兽", "hp": 50, "spd": 380, "dmg": 12, "atk": 1500, "danger": 2, "color": "ffd166" },
-    "E8": { "name": "增幅兽", "hp": 20, "spd": 290, "dmg": 5, "atk": 1000, "danger": 1, "color": "44ddaa", "auraPulse": 500, "auraEvery": 2000, "auraDur": 3000 },
-    "E9": { "name": "裂地兽", "hp": 300, "spd": 240, "dmg": 20, "atk": 1800, "danger": 3, "color": "9b5d35", "meleeSplash": 0.5, "meleeSplashRange": 150 },
-    "E10": { "name": "唤卫兽", "hp": 180, "spd": 240, "dmg": 15, "atk": 800, "danger": 2, "color": "4f7cff", "summonEvery": 2 },
-    "E11": { "name": "猎翼虫", "hp": 80, "spd": 220, "dmg": 4, "atk": 900, "danger": 1, "color": "66d8ff", "droneRange": 500, "shotSpeed": 1000 },
-    "E12": { "name": "棘炮兽", "hp": 220, "spd": 200, "dmg": 18, "atk": 1800, "danger": 2, "color": "cc7744", "rangeAtk": 650, "shotSpeed": 800, "splash": 150, "splashRatio": 0.5 },
-    "E13": { "name": "裂爆虫", "hp": 60, "spd": 360, "dmg": 24, "atk": 1000, "danger": 2, "color": "ff3355", "selfDestruct": true, "selfRange": 80 },
-    "E14": { "name": "裂变母巢", "hp": 300, "spd": 160, "dmg": 2, "atk": 1200, "danger": 3, "color": "b06cff", "summonInterval": 7000, "summonChoices": [ { "type": "E4", "count": 1 }, { "type": "E13", "count": 2 } ] },
-    "E15": { "name": "护壳虫", "hp": 55, "spd": 200, "dmg": 2, "atk": 1500, "danger": 1, "color": "8fb3a8" },
-    "E16": { "name": "跳跃虫", "hp": 18, "spd": 340, "dmg": 1, "atk": 900, "danger": 1, "color": "7cffd4" },
-    "E17": { "name": "散群虫", "hp": 9, "spd": 230, "dmg": 1, "atk": 1500, "danger": 1, "color": "f3a6ff" },
-    "E19": { "name": "短刺虫", "hp": 28, "spd": 190, "dmg": 1, "atk": 1800, "danger": 1, "color": "ffb86b", "rangeAtk": 260, "shotSpeed": 850, "splash": 0, "splashRatio": 0 },
-    "E20": { "name": "再生虫", "hp": 90, "spd": 210, "dmg": 2, "atk": 1500, "danger": 2, "color": "66dd88", "healFixedEvery": 2000, "healFixedRange": 450, "healFixedAmount": 12 },
-    "E21": { "name": "护盾虫", "hp": 120, "spd": 220, "dmg": 3, "atk": 1200, "danger": 3, "color": "8fe8ff", "shieldEvery": 5000, "shieldRange": 400, "shieldAmount": 20, "shieldDuration": 5000 },
-    "E22": { "name": "愈生母虫", "hp": 180, "spd": 170, "dmg": 2, "atk": 1500, "danger": 3, "color": "55ff99", "dartRange": 300, "shotSpeed": 850, "healPctEvery": 6000, "healPctRange": 500, "healPct": 0.03 }
+    "E1": {
+      "name": "镰爪虫",
+      "hp": 30,
+      "spd": 240,
+      "dmg": 3,
+      "atk": 1000,
+      "danger": 1,
+      "color": "e94560",
+      "key": "enE1"
+    },
+    "E2": {
+      "name": "跃迁虫",
+      "hp": 15,
+      "spd": 280,
+      "dmg": 8,
+      "atk": 800,
+      "danger": 1,
+      "color": "cc44ff",
+      "burst": true,
+      "burstSpeed": 420,
+      "burstCycle": 4000,
+      "burstDuration": 1500,
+      "key": "enE2"
+    },
+    "E3": {
+      "name": "分裂兽",
+      "hp": 80,
+      "spd": 240,
+      "dmg": 6,
+      "atk": 1000,
+      "danger": 2,
+      "color": "ff8844",
+      "split": true,
+      "key": "enE3"
+    },
+    "E4": {
+      "name": "嗜血兽",
+      "hp": 150,
+      "spd": 260,
+      "dmg": 12,
+      "atk": 1500,
+      "danger": 2,
+      "color": "b51f4f",
+      "leechPct": 0.04,
+      "key": "enE4"
+    },
+    "E5": {
+      "name": "母巢",
+      "hp": 400,
+      "spd": 150,
+      "dmg": 2,
+      "atk": 1200,
+      "danger": 3,
+      "color": "8d5a99",
+      "hatch": 3000,
+      "key": "enE5"
+    },
+    "E6": {
+      "name": "重甲兽",
+      "hp": 600,
+      "spd": 180,
+      "dmg": 2,
+      "atk": 1200,
+      "danger": 3,
+      "color": "777f8f",
+      "key": "enE6"
+    },
+    "E7": {
+      "name": "疾行兽",
+      "hp": 50,
+      "spd": 380,
+      "dmg": 12,
+      "atk": 1500,
+      "danger": 2,
+      "color": "ffd166",
+      "key": "enE7"
+    },
+    "E8": {
+      "name": "增幅兽",
+      "hp": 20,
+      "spd": 290,
+      "dmg": 5,
+      "atk": 1000,
+      "danger": 1,
+      "color": "44ddaa",
+      "auraPulse": 500,
+      "auraEvery": 2000,
+      "auraDur": 3000,
+      "key": "enE8"
+    },
+    "E9": {
+      "name": "裂地兽",
+      "hp": 300,
+      "spd": 240,
+      "dmg": 20,
+      "atk": 1800,
+      "danger": 3,
+      "color": "9b5d35",
+      "meleeSplash": 0.5,
+      "meleeSplashRange": 150,
+      "key": "enE9"
+    },
+    "E10": {
+      "name": "唤卫兽",
+      "hp": 180,
+      "spd": 240,
+      "dmg": 15,
+      "atk": 800,
+      "danger": 2,
+      "color": "4f7cff",
+      "summonEvery": 2,
+      "key": "enE10"
+    },
+    "E11": {
+      "name": "猎翼虫",
+      "hp": 80,
+      "spd": 220,
+      "dmg": 4,
+      "atk": 900,
+      "danger": 1,
+      "color": "66d8ff",
+      "droneRange": 500,
+      "shotSpeed": 1000,
+      "key": "enE11"
+    },
+    "E12": {
+      "name": "棘炮兽",
+      "hp": 220,
+      "spd": 200,
+      "dmg": 18,
+      "atk": 1800,
+      "danger": 2,
+      "color": "cc7744",
+      "rangeAtk": 650,
+      "shotSpeed": 800,
+      "splash": 150,
+      "splashRatio": 0.5,
+      "key": "enE12"
+    },
+    "E13": {
+      "name": "裂爆虫",
+      "hp": 60,
+      "spd": 360,
+      "dmg": 24,
+      "atk": 1000,
+      "danger": 2,
+      "color": "ff3355",
+      "selfDestruct": true,
+      "selfRange": 80,
+      "key": "enE13"
+    },
+    "E14": {
+      "name": "裂变母巢",
+      "hp": 300,
+      "spd": 160,
+      "dmg": 2,
+      "atk": 1200,
+      "danger": 3,
+      "color": "b06cff",
+      "summonChoices": {
+        "interval": 7000,
+        "choices": [
+          [
+            {
+              "type": "E4",
+              "count": 1
+            }
+          ],
+          [
+            {
+              "type": "E13",
+              "count": 2
+            }
+          ]
+        ]
+      },
+      "key": "enE14"
+    },
+    "E15": {
+      "name": "护壳虫",
+      "hp": 55,
+      "spd": 200,
+      "dmg": 2,
+      "atk": 1500,
+      "danger": 1,
+      "color": "8fb3a8",
+      "key": "enE15"
+    },
+    "E16": {
+      "name": "跳跃虫",
+      "hp": 18,
+      "spd": 340,
+      "dmg": 1,
+      "atk": 900,
+      "danger": 1,
+      "color": "7cffd4",
+      "key": "enE16"
+    },
+    "E17": {
+      "name": "散群虫",
+      "hp": 9,
+      "spd": 230,
+      "dmg": 1,
+      "atk": 1500,
+      "danger": 1,
+      "color": "f3a6ff",
+      "key": "enE17"
+    },
+    "E19": {
+      "name": "短刺虫",
+      "hp": 28,
+      "spd": 190,
+      "dmg": 1,
+      "atk": 1800,
+      "danger": 1,
+      "color": "ffb86b",
+      "rangeAtk": 260,
+      "shotSpeed": 850,
+      "splash": 0,
+      "splashRatio": 0,
+      "key": "enE19"
+    },
+    "E20": {
+      "name": "再生虫",
+      "hp": 90,
+      "spd": 210,
+      "dmg": 2,
+      "atk": 1500,
+      "danger": 2,
+      "color": "66dd88",
+      "healFixedEvery": 2000,
+      "healFixedRange": 450,
+      "healFixedAmount": 12,
+      "key": "enE20"
+    },
+    "E21": {
+      "name": "护盾虫",
+      "hp": 120,
+      "spd": 220,
+      "dmg": 3,
+      "atk": 1200,
+      "danger": 3,
+      "color": "8fe8ff",
+      "shieldEvery": 5000,
+      "shieldRange": 400,
+      "shieldAmount": 20,
+      "shieldDuration": 5000,
+      "key": "enE21"
+    },
+    "E22": {
+      "name": "愈生母虫",
+      "hp": 180,
+      "spd": 170,
+      "dmg": 2,
+      "atk": 1500,
+      "danger": 3,
+      "color": "55ff99",
+      "dartRange": 300,
+      "shotSpeed": 850,
+      "healPctEvery": 6000,
+      "healPctRange": 500,
+      "healPct": 0.03,
+      "key": "enE22"
+    }
   },
   "threatCost": {
-    "E1": 1, "E2": 1, "E3": 3, "E4": 3, "E5": 7, "E6": 6,
-    "E7": 2, "E8": 3, "E9": 5, "E10": 7, "E11": 2, "E12": 5, "E13": 3, "E14": 14,
-    "E15": 2, "E16": 1, "E17": 1, "E19": 2, "E20": 4, "E21": 6, "E22": 8
+    "E1": 1,
+    "E2": 1,
+    "E3": 3,
+    "E4": 3,
+    "E5": 7,
+    "E6": 6,
+    "E7": 2,
+    "E8": 3,
+    "E9": 5,
+    "E10": 7,
+    "E11": 2,
+    "E12": 5,
+    "E13": 3,
+    "E14": 14,
+    "E15": 2,
+    "E16": 1,
+    "E17": 1,
+    "E19": 2,
+    "E20": 4,
+    "E21": 6,
+    "E22": 8
   },
-  "specialEnemy": ["E5", "E8", "E10", "E14", "E20", "E21", "E22"],
-  "supportEnemy": ["E20", "E21", "E22"],
-  "directEnemy": ["E1", "E2", "E7", "E13", "E15", "E16", "E17", "E19"]
+  "specialEnemy": [
+    "E5",
+    "E8",
+    "E10",
+    "E14",
+    "E20",
+    "E21",
+    "E22"
+  ],
+  "supportEnemy": [
+    "E20",
+    "E21",
+    "E22"
+  ],
+  "directEnemy": [
+    "E1",
+    "E2",
+    "E7",
+    "E13",
+    "E15",
+    "E16",
+    "E17",
+    "E19"
+  ]
 }
