@@ -181,8 +181,26 @@ func build_tower(tid: String, pos: Vector2) -> bool:
 	if energy < cost:
 		return false
 	energy -= cost
-	_build_tower(tid, pos)
+	if str(t.get("type", "path")) == "drone":
+		_build_drone_core(tid, pos)
+	else:
+		_build_tower(tid, pos)
 	return true
+
+
+func _build_drone_core(cid: String, pos: Vector2) -> void:
+	var c = preload("res://scripts/game/drone_core.gd").new()
+	c.name = "DroneCore_" + cid
+	c.position = pos
+	c.add_to_group("towers")
+	add_child(c)
+	c.setup(cid, self)
+	c.core_destroyed.connect(_on_drone_core_destroyed)
+	_towers.append(c)
+
+
+func _on_drone_core_destroyed(core) -> void:
+	_towers.erase(core)
 
 
 func _build_tower(tid: String, pos: Vector2) -> void:

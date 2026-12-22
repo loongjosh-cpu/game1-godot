@@ -52,6 +52,7 @@ var heal_pct: float = 0.0
 # 运行状态
 var current_target = null
 var lock_highest_danger: int = 0
+var drone_attacker = null          # 首伤无人机（最高优先级锁定）
 var shield_hp: float = 0.0         # E21 护盾值
 var slowed_ratio: float = 0.0      # 减速比例（0~1，P4 冷凝塔等）
 var _path_points: PackedVector2Array = PackedVector2Array()
@@ -393,6 +394,13 @@ func _explode() -> void:
 		if t.position.distance_to(position) <= self_range and t.can_be_attacked():
 			t.take_damage(damage)
 	_die()
+
+
+func on_drone_first_hit(drone) -> void:
+	# 无人机首伤强制锁定（危险等级锁定最高优先级）
+	if drone_attacker == null or not is_instance_valid(drone_attacker):
+		drone_attacker = drone
+		current_target = drone
 
 
 func _get_enemies_group() -> Array:

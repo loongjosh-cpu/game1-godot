@@ -56,7 +56,11 @@ func _update_enemy_target(e) -> void:
 
 
 func _find_drone_attacker(e):
-	# M2 预留：无人机系统 M4 实现。此处返回 null。
+	# 无人机首伤强制锁定：返回敌人当前被首伤的无人机（若仍存活）
+	if e.drone_attacker != null and is_instance_valid(e.drone_attacker) and not e.drone_attacker.is_dead():
+		return e.drone_attacker
+	# 无人机死亡/失效 → 清空，重新扫描
+	e.drone_attacker = null
 	return null
 
 
