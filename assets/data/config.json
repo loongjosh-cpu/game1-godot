@@ -1,0 +1,28 @@
+{
+  "world": { "W": 7356, "H": 4144, "CELL": 80, "NAV_CLEARANCE": 20 },
+  "drone": { "chaseLimit": 1200, "stuckLimit": 650, "chaseSpeed": 320 },
+  "ship": { "speed": 500, "range": 1200, "missileCooldown": 8000, "missileDamage": 20, "missileSpeed": 1200 },
+  "camera": { "mapDisplayScale": 0.9, "localCameraZoomFactor": 3.2, "minimapRefresh": 120 },
+  "projectile": { "boltSpeed": 1100, "p3ShellSpeed": 1200, "poisonBoltSpeed": 1000, "reactorHp": 120 },
+  "economy": { "start": 200, "cap": 9999, "prepTime": 10000, "clearFieldPrepTime": 10000, "shipRespawn": 5000, "killRewardMult": 3, "reactorWaveBonusLimit": 5 },
+  "combat": { "closeAttackRange": 60, "pathSnapDistance": 120 },
+  "buildTime": { "drone": 1200, "path": 1800, "reactor": 2000, "block": 2500 },
+  "upgradeTime": { "1": 1800, "2": 2500 },
+  "mainReactor": {
+    "id": "R0", "name": "主反应炉", "type": "reactor", "cost": 0, "tSize": 120, "desc": "主目标 · 摧毁后游戏失败",
+    "upg": [
+      { "l": 1, "hp": 120, "prod": 4 },
+      { "l": 2, "hp": 120, "prod": 5.5, "c": 100 },
+      { "l": 3, "hp": 120, "prod": 7, "c": 100 }
+    ]
+  },
+  "smallReactor": {
+    "id": "R1", "name": "小反应炉", "type": "reactor", "cost": 200, "tSize": 72, "maxCount": 5, "desc": "经济建筑 · 全图兜底目标",
+    "upg": [
+      { "l": 1, "hp": 80, "prod": 2 },
+      { "l": 2, "hp": 80, "prod": 3, "c": 80 },
+      { "l": 3, "hp": 80, "prod": 4, "c": 80 }
+    ]
+  },
+  "reactorMinDistance": 1000
+}

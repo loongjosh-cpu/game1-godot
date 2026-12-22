@@ -5,7 +5,7 @@
 
 ## 项目状态
 
-🚧 **迁移启动阶段** — 已初始化 Godot 4.3 项目骨架，尚未实现玩法。
+🚧 **数据迁移完成，逻辑待实现** — 已初始化 Godot 4.3 项目骨架，并将原项目的全部数值数据无损迁移为 JSON。
 
 ## 技术栈
 
@@ -15,36 +15,57 @@
 | 语言 | GDScript 2.0 |
 | 视角 | 2D 俯视 |
 | 分辨率 | 1280 × 720 |
+| 数据格式 | JSON（单一数据源） |
 
 ## 目录结构
 
 ```
 game1-godot/
-├── project.godot          # Godot 项目配置
-├── icon.svg               # 项目图标
-├── scenes/                # 场景文件（.tscn）
-│   └── main.tscn          # 主场景
-├── scripts/               # GDScript 脚本
-│   └── main.gd            # 主脚本
-└── assets/                # 美术资源
-    ├── sprites/           # 精灵图
-    ├── audio/             # 音频
-    └── maps/              # 地图数据
+├── project.godot              # Godot 项目配置（含 DataTable autoload）
+├── icon.svg                   # 项目图标
+├── scenes/
+│   └── main.tscn              # 主场景
+├── scripts/
+│   ├── main.gd                # 主脚本（数据验证）
+│   └── data/
+│       └── DataTable.gd       # 数据加载单例（autoload）
+└── assets/
+    ├── data/                  # 迁移后的数据（JSON）
+    │   ├── towers.json        # 17 塔属性 + 升级表（P1~P7 / B1~B7 / D1~D3）
+    │   ├── enemies.json       # 22 种敌人（E1~E22）+ 威胁成本 + 分类集合
+    │   ├── config.json        # 全局常量 + 主/小反应炉
+    │   └── levels.json        # 关卡 1~5 固定波次配置
+    ├── maps/                  # 地图数据
+    │   ├── refined/           # 精修版地图（关卡数据1~4）
+    │   └── drafts/            # 草案地图（05~09）
+    ├── sprites/               # 美术资源（待迁移）
+    └── audio/                 # 音频
 ```
 
-## 迁移规划（从原 GDD 拆分）
+## 迁移进度
 
-原项目 GDD（`0.9.65`）已包含完整设计，迁移时按模块逐步实现：
+### ✅ M0 — 数据资产迁移（已完成）
 
-- [ ] 飞船移动（WASD / 鼠标右键）
-- [ ] 防御塔建造 / 升级
-- [ ] 敌人波次与路径
-- [ ] 反应炉核心（胜负判定）
-- [ ] 危险等级 (0-3) 敌人 AI 拦截
-- [ ] 关卡数据（迁移 `关卡数据1-4.json`）
-- [ ] 反应炉经济系统
+| 源文件（原项目） | 目标 | 内容 |
+|------|------|------|
+| `src/data/towers.js` | `assets/data/towers.json` | 17 塔：P1~P7 路径塔、B1~B7 阻挡塔、D1~D3 无人机核心，含升级表 |
+| `src/data/enemies.js` | `assets/data/enemies.json` | 22 种敌人 + 威胁成本 + 特殊/辅助/直接单位集合 |
+| `src/data/game-config.js` | `assets/data/config.json` | 全局常量 + 主/小反应炉升级表 |
+| `src/data/levels.js` | `assets/data/levels.json` | 关卡 1~5 固定波次（scale/lanes/roster） |
+| `maps/refined/`、`maps/drafts/` | `assets/maps/` | 地图 JSON（walls/paths/spawns/reactor） |
+
+> 颜色值已从 0xRRGGBB 十六进制转为 RRGGBB 字符串，Godot 中用 `Color("22cc66")` 解析。
+
+### 后续里程碑
+
+- [ ] **M1 最小可玩骨架**：飞船移动 + 敌人沿路径移动 + 一座 P1 塔 + 主反应炉 HP/能源
+- [ ] **M2 核心战斗闭环**：三类塔 + 危险等级锁定系统 + 建造/升级 + 波次
+- [ ] **M3 经济与反应炉**：主/小反应炉升级、1000 码间距、击杀回能
+- [ ] **M4 敌人全机制**：22 种敌人（远程/召唤/自爆/增益/分裂）+ 无人机系统
+- [ ] **M5 局外养成 + UI**：星核/专精商店/整备舱、主页面、存档
 
 ## 开发约定
 
-- 数值统一在 `scripts/data/` 下的数据表中维护，避免多处重复
-- 场景与脚本分离，逻辑写在脚本、布局写在场景
+- 数值统一在 `assets/data/` 下的 JSON 中维护（对应原 GDD「数据维护原则」）
+- 逻辑通过 `DataTable` 单例统一访问数据，不在逻辑代码里硬编码数值
+- 场景与脚本分离，逻辑写脚本、布局写场景
