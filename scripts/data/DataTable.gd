@@ -91,7 +91,7 @@ func get_threat_cost(enemy_id: String) -> int:
 
 
 func get_tower_upgrade(tower_id: String, level: int) -> Dictionary:
-	var t := get_tower(tower_id)
+	var t: Dictionary = get_tower(tower_id)
 	if t.is_empty() or not t.has("upg"):
 		return {}
 	for u in t["upg"]:
