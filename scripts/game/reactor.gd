@@ -1,59 +1,52 @@
 extends Node2D
 
-## Reactor — 主反应炉
-## 拥有 HP 和能源产出。敌人到达后持续攻击掉血，HP 归零游戏失败。
+## Reactor — 反应炉（主反应炉 + 小反应炉）
+## 拥有 HP 和能源产出。敌人锁定后靠近攻击掉血。危险等级固定 3（全图兜底）。
 
-signal reactor_destroyed
+signal reactor_destroyed(reactor)
 
+var reactor_id: String = "R0"
+var reactor_name: String = "主反应炉"
+var is_main: bool = false
 var hp: float = 120.0
 var max_hp: float = 120.0
-var production: float = 4.0  # 能源/秒
+var production: float = 4.0   # 能源/秒
+var danger: int = 3            # 反应炉标称危险固定 3
 
-var _energy: float = 0.0
-var _attackers: Array = []
+var _dead: bool = false
 
 
-func _ready() -> void:
-	var dt := get_node("/root/DataTable")
-	var cfg = dt.get_config("mainReactor")
-	if cfg is Dictionary:
-		var lv1 = cfg["upg"][0]
-		hp = float(lv1["hp"])
-		max_hp = hp
-		production = float(lv1["prod"])
+func setup(rid: String, rname: String, main: bool, h: float, prod: float) -> void:
+	reactor_id = rid
+	reactor_name = rname
+	is_main = main
+	hp = h
+	max_hp = h
+	production = prod
 	_update_visual()
 
 
-func _process(delta: float) -> void:
-	# 能源产出
-	_energy += production * delta
-	# 敌人攻击
-	for a in _attackers:
-		if is_instance_valid(a) and not a.is_dead():
-			hp -= a.damage * delta
+func take_damage(amount: float) -> void:
+	if _dead:
+		return
+	hp -= amount
 	if hp <= 0:
 		hp = 0
-		reactor_destroyed.emit()
-		set_process(false)
+		_dead = true
+		reactor_destroyed.emit(self)
+		queue_free()
 
 
-func get_energy() -> float:
-	return _energy
-
-
-func _on_body_entered(enemy) -> void:
-	if not _attackers.has(enemy):
-		_attackers.append(enemy)
-
-
-func _on_body_exited(enemy) -> void:
-	_attackers.erase(enemy)
+func is_dead() -> bool:
+	return _dead
 
 
 func _update_visual() -> void:
+	var radius := 60.0 if is_main else 40.0
+	var col := Color(1.0, 0.35, 0.35) if is_main else Color(1.0, 0.6, 0.3)
 	var poly := Polygon2D.new()
-	poly.polygon = _circle_polygon(60.0)
-	poly.color = Color(1.0, 0.35, 0.35)
+	poly.polygon = _circle_polygon(radius)
+	poly.color = col
 	add_child(poly)
 
 

@@ -1,33 +1,36 @@
 extends Node2D
 
-## GameManager — 游戏编排（M1 阶段）
-## 整合地图、飞船、敌人、塔、反应炉。管理敌人波次、塔建造、接触检测。
+## GameManager — 游戏编排（M2）
+## 整合地图、飞船、三类塔、危险等级锁定、波次、反应炉（主+小）、建造/升级。
 
 var map_renderer
 var ship
-var reactor
 var camera
+var targeting
 
-var enemies_alive: int = 0
+var energy: float = 0.0
 var current_wave: int = 0
 var waves: Array = []
-var wave_timer: float = 0.0
-var wave_spawned: Array = []
+var wave_active: bool = false
+var wave_spawn_queue: Array = []
+var spawn_timer: float = 0.0
+var prep_timer: float = 0.0
+var in_prep: bool = true
+
+var _towers: Array = []
+var _reactors: Array = []
+var _enemies: Array = []
 
 const MAP_PATH := "res://assets/maps/refined/关卡数据1.json"
+const EN_START := 200.0
 
 
 func _ready() -> void:
+	var dt := get_node("/root/DataTable")
+	energy = float(dt.get_config("economy.start"))
 	_build_scene()
 	_load_wave_data()
-	_start_wave(0)
-	# 建造一个测试 P1 塔（建在第一条路径中点附近，便于验证攻击）
-	var paths = map_renderer.get_paths()
-	if paths.size() > 0 and paths[0].size() >= 4:
-		var mid = Vector2(paths[0][2][0], paths[0][2][1])
-		_build_tower("P1", mid)
-	else:
-		_build_tower("P1", map_renderer.get_reactor_pos() + Vector2(300, 200))
+	_enter_prep()
 
 
 func _build_scene() -> void:
@@ -37,26 +40,37 @@ func _build_scene() -> void:
 	add_child(map_renderer)
 	map_renderer.load_map(MAP_PATH)
 
+	# 主反应炉
+	var dt := get_node("/root/DataTable")
+	var main_cfg: Dictionary = dt.get_config("mainReactor")
+	var main_lv1: Dictionary = main_cfg["upg"][0]
+	var main_reactor = preload("res://scripts/game/reactor.gd").new()
+	main_reactor.name = "MainReactor"
+	main_reactor.position = map_renderer.get_reactor_pos()
+	add_child(main_reactor)
+	main_reactor.setup("R0", "主反应炉", true, float(main_lv1["hp"]), float(main_lv1["prod"]))
+	main_reactor.reactor_destroyed.connect(_on_main_reactor_destroyed)
+	_reactors.append(main_reactor)
+
 	# 飞船
 	ship = preload("res://scripts/game/ship.gd").new()
 	ship.name = "Ship"
-	ship.position = map_renderer.get_reactor_pos() + Vector2(200, 0)
+	ship.position = main_reactor.position + Vector2(200, 0)
 	add_child(ship)
-
-	# 反应炉
-	reactor = preload("res://scripts/game/reactor.gd").new()
-	reactor.name = "Reactor"
-	reactor.position = map_renderer.get_reactor_pos()
-	add_child(reactor)
-	reactor.reactor_destroyed.connect(_on_reactor_destroyed)
 
 	# 相机
 	camera = Camera2D.new()
 	camera.name = "Camera"
-	camera.zoom = Vector2(0.15, 0.15)  # 缩放到能看到大图
-	camera.position = map_renderer.get_reactor_pos()
+	camera.zoom = Vector2(0.15, 0.15)
+	camera.position = main_reactor.position
 	add_child(camera)
 	camera.make_current()
+
+	# 危险等级锁定系统
+	targeting = preload("res://scripts/game/targeting_system.gd").new()
+	targeting.name = "TargetingSystem"
+	add_child(targeting)
+	targeting.setup(self)
 
 
 func _load_wave_data() -> void:
@@ -64,16 +78,43 @@ func _load_wave_data() -> void:
 	if dt.levels.has("level1"):
 		waves = dt.levels["level1"]
 	else:
-		# 兜底：默认一波
 		waves = [{"scale": 1.0, "lanes": [0], "roster": ["E1", "E1", "E1"]}]
+
+
+func _enter_prep() -> void:
+	in_prep = true
+	prep_timer = 3.0  # M2 简化：准备 3 秒
+
+
+func _process(delta: float) -> void:
+	# 能源产出
+	var dt := get_node("/root/DataTable")
+	var total_prod := 0.0
+	for r in _reactors:
+		if r.is_dead():
+			continue
+		total_prod += r.production
+	var cap := float(dt.get_config("economy.cap"))
+	energy = min(cap, energy + total_prod * delta)
+
+	# 波次推进
+	if in_prep:
+		prep_timer -= delta
+		if prep_timer <= 0:
+			in_prep = false
+			_start_wave(current_wave)
+	else:
+		_spawn_process(delta)
 
 
 func _start_wave(idx: int) -> void:
 	if idx >= waves.size():
 		return
 	current_wave = idx
-	wave_spawned = []
+	wave_active = true
 	var wave = waves[idx]
+	# 构建出怪队列（带出生间隔）
+	wave_spawn_queue.clear()
 	var paths = map_renderer.get_paths()
 	var spawns = map_renderer.get_spawns()
 	for ei in range(wave["roster"].size()):
@@ -84,11 +125,29 @@ func _start_wave(idx: int) -> void:
 			for p in paths[lane]:
 				path_pts.append(Vector2(p[0], p[1]))
 		else:
-			# 兜底：从出生点直线到反应炉
 			if lane < spawns.size():
 				path_pts.append(Vector2(spawns[lane][0], spawns[lane][1]))
 			path_pts.append(map_renderer.get_reactor_pos())
-		_spawn_enemy(eid, path_pts)
+		wave_spawn_queue.append({"id": eid, "path": path_pts})
+	spawn_timer = 0.0
+
+
+func _spawn_process(delta: float) -> void:
+	if wave_spawn_queue.size() == 0:
+		# 本波出怪完成，检查是否清空
+		if _enemies.size() == 0 and wave_active:
+			wave_active = false
+			current_wave += 1
+			if current_wave < waves.size():
+				_enter_prep()
+			else:
+				print("[M2] 全部波次完成！")
+		return
+	spawn_timer -= delta
+	if spawn_timer <= 0:
+		var info = wave_spawn_queue.pop_front()
+		_spawn_enemy(info["id"], info["path"])
+		spawn_timer = 0.8  # 出怪间隔
 
 
 func _spawn_enemy(eid: String, path_pts: PackedVector2Array) -> void:
@@ -98,47 +157,81 @@ func _spawn_enemy(eid: String, path_pts: PackedVector2Array) -> void:
 	add_child(e)
 	e.setup(eid, path_pts)
 	e.died.connect(_on_enemy_died)
-	enemies_alive += 1
+	_enemies.append(e)
 
 
 func _on_enemy_died(enemy) -> void:
-	enemies_alive -= 1
+	_enemies.erase(enemy)
 
 
 func _build_tower(tid: String, pos: Vector2) -> void:
 	var t = preload("res://scripts/game/tower.gd").new()
 	t.name = "Tower_" + tid
 	t.position = pos
+	t.add_to_group("towers")
 	add_child(t)
 	t.setup(tid)
+	t.tower_destroyed.connect(_on_tower_destroyed)
+	# 挂攻击逻辑
+	var atk = preload("res://scripts/game/tower_attack.gd").new()
+	atk.name = "Attack"
+	t.add_child(atk)
+	atk.setup(t)
+	_towers.append(t)
 
 
-func _process(delta: float) -> void:
-	# 检测敌人是否到达反应炉
-	_check_reactor_contact()
+func _on_tower_destroyed(tower) -> void:
+	_towers.erase(tower)
 
 
-func _check_reactor_contact() -> void:
-	var enemies := get_tree().get_nodes_in_group("enemies")
-	var rpos = reactor.position
-	for e in enemies:
-		if e.is_dead():
-			continue
-		if e.position.distance_to(rpos) < 80.0:
-			if not reactor._attackers.has(e):
-				reactor._attackers.append(e)
-		else:
-			reactor._attackers.erase(e)
+func _build_small_reactor(pos: Vector2) -> void:
+	var dt := get_node("/root/DataTable")
+	var cfg: Dictionary = dt.get_config("smallReactor")
+	var lv1: Dictionary = cfg["upg"][0]
+	var r = preload("res://scripts/game/reactor.gd").new()
+	r.name = "SmallReactor"
+	r.position = pos
+	add_child(r)
+	r.setup("R1", "小反应炉", false, float(lv1["hp"]), float(lv1["prod"]))
+	r.reactor_destroyed.connect(_on_reactor_destroyed)
+	_reactors.append(r)
 
 
-func _on_reactor_destroyed() -> void:
-	print("[M1] 反应炉被摧毁，游戏失败！")
+func _on_main_reactor_destroyed(reactor) -> void:
+	print("[M2] 主反应炉被摧毁，游戏失败！")
+	_reactors.erase(reactor)
+
+
+func _on_reactor_destroyed(reactor) -> void:
+	_reactors.erase(reactor)
+
+
+# ---- 查询接口（供 TargetingSystem / tower 等使用） ----
+
+func get_enemies() -> Array:
+	return _enemies
+
+
+func get_towers() -> Array:
+	return _towers
+
+
+func get_reactors() -> Array:
+	return _reactors
 
 
 func get_status() -> Dictionary:
+	var reactor_hp := -1.0
+	for r in _reactors:
+		if r.is_main:
+			reactor_hp = r.hp
+			break
 	return {
-		"enemies_alive": enemies_alive,
+		"enemies_alive": _enemies.size(),
+		"towers": _towers.size(),
+		"reactors": _reactors.size(),
 		"current_wave": current_wave,
-		"energy": reactor.get_energy(),
-		"reactor_hp": reactor.hp,
+		"energy": energy,
+		"reactor_hp": reactor_hp,
+		"in_prep": in_prep,
 	}
