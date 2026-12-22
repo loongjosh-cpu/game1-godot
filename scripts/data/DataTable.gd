@@ -9,6 +9,7 @@ var towers: Dictionary = {}
 var enemies: Dictionary = {}
 var config: Dictionary = {}
 var levels: Dictionary = {}
+var chips: Dictionary = {}          # 专精芯片数据
 
 # 常用快捷索引
 var all_towers: Array = []           # 全部塔（path + block + drone）扁平列表
@@ -17,6 +18,7 @@ var block_towers: Array = []         # 阻挡塔 B1~B7
 var drone_towers: Array = []         # 无人机核心 D1~D3
 var tower_by_id: Dictionary = {}     # id -> 塔数据
 var enemy_by_id: Dictionary = {}     # id -> 敌人数据
+var chip_by_id: Dictionary = {}      # id -> 芯片数据
 
 
 func _ready() -> void:
@@ -28,6 +30,7 @@ func _load_all() -> void:
 	enemies = _load_json("res://assets/data/enemies.json")
 	config = _load_json("res://assets/data/config.json")
 	levels = _load_json("res://assets/data/levels.json")
+	chips = _load_json("res://assets/data/chips.json")
 	_build_indexes()
 
 
@@ -55,6 +58,7 @@ func _build_indexes() -> void:
 	drone_towers.clear()
 	tower_by_id.clear()
 	enemy_by_id.clear()
+	chip_by_id.clear()
 
 	for key in ["path", "block", "drone"]:
 		if towers.has(key):
@@ -73,6 +77,10 @@ func _build_indexes() -> void:
 		for eid in enemies["enemies"]:
 			enemy_by_id[eid] = enemies["enemies"][eid]
 
+	if chips.has("chips"):
+		for c in chips["chips"]:
+			chip_by_id[c["id"]] = c
+
 
 # ---- 查询接口 ----
 
@@ -82,6 +90,16 @@ func get_tower(id: String) -> Dictionary:
 
 func get_enemy(id: String) -> Dictionary:
 	return enemy_by_id.get(id, {})
+
+
+func get_chip(id: String) -> Dictionary:
+	return chip_by_id.get(id, {})
+
+
+func get_all_chips() -> Array:
+	if chips.has("chips"):
+		return chips["chips"]
+	return []
 
 
 func get_threat_cost(enemy_id: String) -> int:
